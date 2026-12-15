@@ -27,7 +27,12 @@ def accumulate_delta(acc: dict[object, object], delta: dict[object, object]) -> 
         # the same applies to `type` properties as they're used for
         # discriminated unions
         if key == "index" or key == "type":
-            acc[key] = delta_value
+            # Some OpenAI-compatible gateways serialize `"type": null` on
+            # continuation deltas (after the first chunk established the type).
+            # Treat null as "unchanged" rather than overwriting the established
+            # discriminator value, which would cause downstream assertions to fail.
+            if delta_value is not None:
+                acc[key] = delta_value
             continue
 
         if isinstance(acc_value, str) and isinstance(delta_value, str):

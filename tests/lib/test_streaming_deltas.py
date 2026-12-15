@@ -64,6 +64,35 @@ def test_existing_delta_semantics(
     assert accumulate_delta(deepcopy(initial), deepcopy(delta)) == expected
 
 
+def test_null_type_in_continuation_delta_does_not_overwrite() -> None:
+    """A continuation tool_call delta with "type": null must not clear an established type.
+
+    Some OpenAI-compatible gateways (e.g. Pydantic-serialized proxies) emit
+    "type": null on continuation chunks after the first chunk established the
+    discriminator value.  Overwriting with null causes downstream assertions in
+    ChatCompletionStreamState to fail.
+    """
+    # First chunk establishes the tool call type
+    acc: dict[object, object] = {}
+    accumulate_delta(
+        acc,
+        {
+            "tool_calls": [
+                {"index": 0, "id": "call_abc", "type": "function", "function": {"name": "get_weather", "arguments": ""}}
+            ]
+        },
+    )
+    assert (acc["tool_calls"][0])["type"] == "function"  # type: ignore[index]
+
+    # Continuation chunk from a gateway that serializes type=null
+    accumulate_delta(
+        acc,
+        {"tool_calls": [{"index": 0, "type": None, "function": {"arguments": '{"city": "Tokyo"}'}}]},
+    )
+    assert (acc["tool_calls"][0])["type"] == "function", "type must not be overwritten by null"  # type: ignore[index]
+    assert (acc["tool_calls"][0])["function"]["arguments"] == '{"city": "Tokyo"}'  # type: ignore[index]
+
+
 @pytest.mark.parametrize(
     "entry,error,message",
     [
