@@ -6,6 +6,24 @@
 
 * **websockets:** Opt in to SDK errors on connect with `websocket_connection_options={"use_sdk_errors": True}` (default in v4) ([#4384](https://github.com/openai/openai-python/issues/4384)).
 
+## [3.70.0](https://github.com/openai/openai-python/compare/v3.69.1...v3.70.0) (2026-12-15)
+
+
+### Features
+
+* **api:** add gpt-6.3-astra-law to Responses models ([#4417](https://github.com/openai/openai-python/issues/4417)) ([2119cf4](https://github.com/openai/openai-python/commit/2119cf4d2b189a30363b1bbf40e645c4438da713))
+* **api:** support image results in web search ([#4416](https://github.com/openai/openai-python/issues/4416)) ([80da6b4](https://github.com/openai/openai-python/commit/80da6b43fe7caf2f93ac24df5c5b6d500a751148))
+
+
+### Chores
+
+* **api:** clarify when the API stores chat completions ([#4422](https://github.com/openai/openai-python/issues/4422)) ([5f4cf5d](https://github.com/openai/openai-python/commit/5f4cf5d5c56094d21262b6b6a2f5fe759f87db60))
+
+
+### Documentation
+
+* refresh deprecated models in Python SDK examples ([#4419](https://github.com/openai/openai-python/issues/4419)) ([59acf71](https://github.com/openai/openai-python/commit/59acf71bc9c45061d41ca8b929d7c36368ed77a9))
+
 ## [3.69.1](https://github.com/openai/openai-python/compare/v3.69.0...v3.69.1) (2026-12-14)
 
 
