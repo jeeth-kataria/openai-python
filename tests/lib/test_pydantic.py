@@ -409,3 +409,43 @@ def test_nested_inline_ref_expansion() -> None:
                 "additionalProperties": False,
             }
         )
+
+
+def test_tuple_prefix_items_recursed() -> None:
+    """prefixItems schemas must be recursed into, not left unconverted.
+
+    Regression for: https://github.com/openai/openai-python/issues/4455
+    _ensure_strict_json_schema handled 'items' but not 'prefixItems', so tuple
+    fields left their inner object schemas without additionalProperties:false and
+    without required, causing strict-mode API errors.
+    """
+    from openai.lib._pydantic import _ensure_strict_json_schema
+
+    schema: dict = {
+        "type": "array",
+        "prefixItems": [
+            {
+                "type": "object",
+                "properties": {
+                    "x": {"type": "number"},
+                    "y": {"type": "number"},
+                },
+            },
+            {"type": "string"},
+        ],
+    }
+
+    result = _ensure_strict_json_schema(schema, path=(), root=schema)
+
+    # The first prefixItem is an object — it must have additionalProperties:false
+    # and required added, just like a top-level object would.
+    first = result["prefixItems"][0]
+    assert first.get("additionalProperties") is False, (
+        "object inside prefixItems must have additionalProperties:false"
+    )
+    assert first.get("required") == ["x", "y"], (
+        "object inside prefixItems must have required"
+    )
+
+    # The second prefixItem is a scalar — unchanged
+    assert result["prefixItems"][1] == {"type": "string"}
